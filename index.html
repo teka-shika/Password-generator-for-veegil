@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>VEEGIL PASSWORD GENERATOR</title>
+    <style>
+        body {
+            background: white;
+            color: #0a58ca; /* blue */
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 30px;
+        }
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        label, input[type="text"], input[type="email"], input[type="number"], button {
+            font-size: 16px;
+        }
+        input[type="text"], input[type="email"], input[type="number"] {
+            padding: 8px;
+            width: 60%;
+            border: 1px solid #cfd8e3;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .controls { margin: 10px 0; }
+        .password {
+            font-family: "Courier New", monospace;
+            font-size: 18px;
+            color: #0a58ca;
+            font-weight: bold;
+            margin-top: 12px;
+            word-break: break-all;
+        }
+        .strength {
+            font-weight: bold;
+            margin-top: 8px;
+        }
+        .btn {
+            padding: 10px 16px;
+            background: #0a58ca;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .btn.copy { background: #4da3ff; margin-left: 8px; padding: 8px 12px; }
+        .flash { margin: 8px 0; padding: 8px; border-radius: 6px; display:inline-block; }
+        .flash.success { background: #e6f4ff; color: #0a58ca; }
+        .flash.error { background: #ffe6e6; color: #d9534f; }
+        .flash.warning { background: #fff4e5; color: #ff8c00; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>VEEGIL PASSWORD GENERATOR</h1>
+
+        <!-- flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, msg in messages %}
+              <div class="flash {{category}}">{{ msg }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" id="genForm">
+            <div>
+                <input type="text" name="name" placeholder="Enter your name" required>
+            </div>
+            <div>
+                <input type="email" name="email" placeholder="Enter recipient's email" required>
+            </div>
+
+            <div class="controls">
+                <label><input type="checkbox" name="letters"> Include Letters</label>&nbsp;&nbsp;
+                <label><input type="checkbox" name="numbers"> Include Numbers</label>&nbsp;&nbsp;
+                <label><input type="checkbox" name="symbols"> Include Symbols</label>
+            </div>
+
+            <div>
+                <input type="number" name="length" placeholder="Password length (e.g., 12)" required min="1">
+            </div>
+
+            <div style="margin-top:12px;">
+                <button type="submit" class="btn">Generate Password</button>
+            </div>
+        </form>
+
+        {% if password %}
+            <div class="password" id="passwordText">{{ password }}</div>
+
+            <div class="strength" id="strengthText" style="color:
+                {% if strength == 'Weak' %}#d9534f
+                {% elif strength == 'Moderate' %}#ff8c00
+                {% elif strength == 'Strong' %}#28a745
+                {% else %}#0a58ca
+                {% endif %};
+            ">Password Strength: {{ strength }}</div>
+
+            <div style="margin-top:10px;">
+                <button class="btn copy" id="copyBtn">📋 Copy Password</button>
+                <span style="margin-left:12px; color:#666;">Thank you {{name}} for using Veegil Password Generator!</span>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        const copyBtn = document.getElementById('copyBtn');
+        if (copyBtn) {
+            copyBtn.addEventListener('click', function() {
+                const pwEl = document.getElementById('passwordText');
+                if (!pwEl) return;
+                const text = pwEl.innerText || pwEl.textContent;
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('Password copied to clipboard!');
+                }).catch(() => {
+                    alert('Could not copy. Please copy manually.');
+                });
+            });
+        }
+    </script>
+</body>
+</html>
